@@ -292,9 +292,9 @@
 
   <!-- メイン画面 -->
   <main class="container">
-    <div class="badge">🎄 2026.12.19 Countdown ✨</div>
+    <div class="badge">🎄 2026.12.18 Countdown ✨</div>
     <h1>ちーちゃんと会うまで</h1>
-    <p class="subtitle" id="subtitle">2026年12月19日 00:00 まであと…</p>
+    <p class="subtitle" id="subtitle">12月18日 まであと…</p>
 
     <!-- カウントダウン -->
     <section class="countdown-grid" id="countdown-grid" aria-live="polite">
@@ -318,22 +318,21 @@
 
     <!-- 終了時のお祝いパネル -->
     <section class="celebration-panel" id="celebration-panel">
-      <div class="celebration-title">🎉 いよいよ会える日！ 🎄</div>
+      <div class="celebration-title">🎉 ついに会える日！ 🎄</div>
       <p class="celebration-text">
-        2026年12月19日になりました！<br />
-        ちーちゃんと最高に素敵な時間を過ごしてね ✨
+        好きだよ<br />
+        たくさん思いで作ろうね！
       </p>
     </section>
-
-    <p class="tap-hint">画面をタップすると花火が上がります 🎆</p>
+    
   </main>
 
   <!-- 花火・紙吹雪Canvas -->
   <canvas id="celebration-canvas"></canvas>
 
   <script>
-    // ターゲット日時（2026年12月19日 00:00:00 JST）
-    const TARGET_TIME = new Date("2026-12-19T00:00:00+09:00").getTime();
+    // ターゲット日時（2026年12月18日 17:00:00 JST）
+    const TARGET_TIME = new Date("2026-12-18T17:00:00+09:00").getTime();
     let isCelebrating = false;
 
     const daysEl = document.getElementById("days");
