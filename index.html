@@ -11,7 +11,6 @@
     :root {
       --gold: #ffd86b;
       --gold-soft: rgba(255, 216, 107, 0.35);
-      --crimson: #e63946;
       --snow: #f8fbff;
       --card-bg: rgba(255, 255, 255, 0.1);
       --card-border: rgba(255, 255, 255, 0.25);
@@ -31,6 +30,8 @@
       color: var(--snow);
       background: radial-gradient(circle at 50% 20%, #1b3b4b 0%, #0d1f2d 50%, #061018 100%);
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     /* ボケ感のあるイルミネーション */
@@ -186,6 +187,13 @@
       letter-spacing: 0.12em;
     }
 
+    .tap-hint {
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: rgba(248, 251, 255, 0.65);
+      letter-spacing: 0.06em;
+    }
+
     /* 終了時のお祝い表示 */
     .celebration-panel {
       display: none;
@@ -224,64 +232,6 @@
       color: #ffffff;
     }
 
-    .celebration-hint {
-      font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.78);
-      margin-top: 4px;
-    }
-
-    /* 右上の音声ボタン */
-    .top-controls {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      z-index: 10;
-      display: flex;
-      gap: 10px;
-    }
-
-    /* 右下のテストボタン */
-    .bottom-controls {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      z-index: 10;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(13, 31, 45, 0.65);
-      color: var(--snow);
-      padding: 9px 15px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
-    }
-
-    .btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: var(--gold);
-      transform: translateY(-1px);
-    }
-
-    .btn.accent {
-      background: rgba(230, 57, 70, 0.78);
-      border-color: rgba(255, 216, 107, 0.65);
-    }
-
-    .btn.accent:hover {
-      background: rgba(230, 57, 70, 0.95);
-    }
-
     .hidden {
       display: none !important;
     }
@@ -313,9 +263,7 @@
       <polygon points="50,10 10,85 90,85" fill="#164e3f" />
       <polygon points="50,45 4,120 96,120" fill="#124235" />
       <polygon points="50,80 -4,150 104,150" fill="#0d352a" />
-      <!-- 星 -->
       <polygon points="50,-2 54,8 65,8 56,14 59,24 50,18 41,24 44,14 35,8 46,8" fill="#ffd86b" />
-      <!-- 電飾 -->
       <circle class="twinkle" cx="38" cy="65" r="4" fill="#ffd86b" />
       <circle class="twinkle d1" cx="62" cy="76" r="4" fill="#ff5c77" />
       <circle class="twinkle d2" cx="30" cy="105" r="4" fill="#7ce8ff" />
@@ -342,11 +290,6 @@
     </g>
   </svg>
 
-  <!-- 右上コントロール -->
-  <div class="top-controls">
-    <button class="btn" id="sound-toggle" type="button">🔇 音声 OFF</button>
-  </div>
-
   <!-- メイン画面 -->
   <main class="container">
     <div class="badge">🎄 2026.12.19 Countdown ✨</div>
@@ -355,19 +298,19 @@
 
     <!-- カウントダウン -->
     <section class="countdown-grid" id="countdown-grid" aria-live="polite">
-      <div class="time-card" id="card-days">
+      <div class="time-card">
         <div class="time-value" id="days">00</div>
         <div class="time-label">DAYS / 日</div>
       </div>
-      <div class="time-card" id="card-hours">
+      <div class="time-card">
         <div class="time-value" id="hours">00</div>
         <div class="time-label">HOURS / 時間</div>
       </div>
-      <div class="time-card" id="card-minutes">
+      <div class="time-card">
         <div class="time-value" id="minutes">00</div>
         <div class="time-label">MINUTES / 分</div>
       </div>
-      <div class="time-card" id="card-seconds">
+      <div class="time-card">
         <div class="time-value" id="seconds">00</div>
         <div class="time-label">SECONDS / 秒</div>
       </div>
@@ -380,29 +323,18 @@
         2026年12月19日になりました！<br />
         ちーちゃんと最高に素敵な時間を過ごしてね ✨
       </p>
-      <p class="celebration-hint">画面をクリックすると花火が打ち上がります 🎆</p>
     </section>
+
+    <p class="tap-hint">画面をタップすると花火が上がります 🎆</p>
   </main>
 
   <!-- 花火・紙吹雪Canvas -->
   <canvas id="celebration-canvas"></canvas>
 
-  <!-- 右下テストボタン -->
-  <div class="bottom-controls">
-    <button class="btn accent" id="test-btn" type="button">🎆 終了演出をテスト（残り3秒へ）</button>
-    <button class="btn hidden" id="reset-btn" type="button">↩ 通常に戻す</button>
-  </div>
-
   <script>
-    // =====================================
-    // 1. ターゲット日時（2026年12月19日 00:00:00 JST）
-    // =====================================
-    const REAL_TARGET_TIME = new Date("2026-12-19T00:00:00+09:00").getTime();
-    let activeTargetTime = REAL_TARGET_TIME;
+    // ターゲット日時（2026年12月19日 00:00:00 JST）
+    const TARGET_TIME = new Date("2026-12-19T00:00:00+09:00").getTime();
     let isCelebrating = false;
-    let isTestMode = false;
-    let soundEnabled = false;
-    let audioCtx = null;
 
     const daysEl = document.getElementById("days");
     const hoursEl = document.getElementById("hours");
@@ -412,13 +344,8 @@
     const countdownGrid = document.getElementById("countdown-grid");
     const celebrationPanel = document.getElementById("celebration-panel");
     const cards = document.querySelectorAll(".time-card");
-    const soundToggleBtn = document.getElementById("sound-toggle");
-    const testBtn = document.getElementById("test-btn");
-    const resetBtn = document.getElementById("reset-btn");
 
-    // =====================================
-    // 2. ボケ感イルミネーション生成
-    // =====================================
+    // ボケ感イルミネーション生成
     (function createBokeh() {
       const layer = document.getElementById("bokeh-layer");
       const colors = ["#ffd86b", "#ff5c77", "#6ce5ff", "#88f7b6", "#ffffff"];
@@ -437,69 +364,16 @@
       }
     })();
 
-    // =====================================
-    // 3. Web Audio API（クリスマス風チャイム）
-    // =====================================
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-    }
-
-    function playBellNote(freq, startTime, duration) {
-      if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, startTime);
-
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.18, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + duration);
-    }
-
-    function playCelebrationChime() {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      // きらびやかなクリスマス風アルペジオ
-      const notes = [
-        { f: 523.25, t: 0.0, d: 0.6 }, // C5
-        { f: 659.25, t: 0.14, d: 0.6 }, // E5
-        { f: 783.99, t: 0.28, d: 0.6 }, // G5
-        { f: 1046.5, t: 0.42, d: 1.0 }, // C6
-        { f: 987.77, t: 0.72, d: 0.45 }, // B5
-        { f: 1046.5, t: 0.92, d: 1.4 }  // C6
-      ];
-      notes.forEach((n) => playBellNote(n.f, now + n.t, n.d));
-    }
-
-    soundToggleBtn.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      if (soundEnabled) {
-        initAudio();
-        playBellNote(880, audioCtx.currentTime, 0.35);
-        soundToggleBtn.textContent = "🔊 音声 ON";
-      } else {
-        soundToggleBtn.textContent = "🔇 音声 OFF";
-      }
-    });
-
-    // =====================================
-    // 4. 雪のCanvasアニメーション
-    // =====================================
+    // 雪のCanvasアニメーション
     const snowCanvas = document.getElementById("snow-canvas");
     const snowCtx = snowCanvas.getContext("2d");
+    const celebCanvas = document.getElementById("celebration-canvas");
+    const celebCtx = celebCanvas.getContext("2d");
+
     let snowflakes = [];
+    let particles = [];
+    let confetti = [];
+    const palette = ["#ffd86b", "#ff5c77", "#6ce5ff", "#88f7b6", "#ffffff", "#ff9f43"];
 
     function resizeCanvases() {
       snowCanvas.width = window.innerWidth;
@@ -544,17 +418,7 @@
       requestAnimationFrame(renderSnow);
     }
 
-    // =====================================
-    // 5. 花火＆紙吹雪の演出Canvas
-    // =====================================
-    const celebCanvas = document.getElementById("celebration-canvas");
-    const celebCtx = celebCanvas.getContext("2d");
-    let particles = [];
-    let confetti = [];
-    let fireworkInterval = null;
-
-    const palette = ["#ffd86b", "#ff5c77", "#6ce5ff", "#88f7b6", "#ffffff", "#ff9f43"];
-
+    // 花火＆紙吹雪
     function spawnFirework(x, y) {
       const count = 48;
       for (let i = 0; i < count; i++) {
@@ -573,7 +437,7 @@
       }
     }
 
-    function spawnConfettiBurst(count = 90) {
+    function spawnConfettiBurst(count = 110) {
       for (let i = 0; i < count; i++) {
         confetti.push({
           x: Math.random() * celebCanvas.width,
@@ -592,12 +456,11 @@
     function renderCelebration() {
       celebCtx.clearRect(0, 0, celebCanvas.width, celebCanvas.height);
 
-      // 花火パーティクル
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.06; // 重力
+        p.vy += 0.06;
         p.vx *= 0.985;
         p.alpha -= p.decay;
 
@@ -615,7 +478,6 @@
         celebCtx.restore();
       }
 
-      // 紙吹雪
       for (let i = confetti.length - 1; i >= 0; i--) {
         const c = confetti[i];
         c.x += c.vx;
@@ -623,13 +485,8 @@
         c.rot += c.rotSpeed;
 
         if (c.y > celebCanvas.height + 20) {
-          if (isCelebrating) {
-            c.y = -20;
-            c.x = Math.random() * celebCanvas.width;
-          } else {
-            confetti.splice(i, 1);
-            continue;
-          }
+          c.y = -20;
+          c.x = Math.random() * celebCanvas.width;
         }
 
         celebCtx.save();
@@ -651,54 +508,29 @@
       subtitleEl.classList.add("hidden");
       celebrationPanel.classList.add("active");
 
-      playCelebrationChime();
       spawnConfettiBurst(110);
       spawnFirework(window.innerWidth * 0.3, window.innerHeight * 0.32);
       spawnFirework(window.innerWidth * 0.7, window.innerHeight * 0.28);
 
-      fireworkInterval = setInterval(() => {
+      setInterval(() => {
         const x = window.innerWidth * (0.15 + Math.random() * 0.7);
         const y = window.innerHeight * (0.15 + Math.random() * 0.45);
         spawnFirework(x, y);
       }, 950);
     }
 
-    function stopCelebration() {
-      isCelebrating = false;
-      if (fireworkInterval) {
-        clearInterval(fireworkInterval);
-        fireworkInterval = null;
-      }
-      particles = [];
-      confetti = [];
-
-      countdownGrid.classList.remove("hidden");
-      subtitleEl.classList.remove("hidden");
-      celebrationPanel.classList.remove("active");
-      cards.forEach((c) => c.classList.remove("pulse"));
-    }
-
-    // お祝い中にクリックで花火を打ち上げ
-    window.addEventListener("click", (e) => {
-      if (!isCelebrating) return;
-      if (e.target.closest("button")) return;
+    // いつでもタップ・クリックで花火を打ち上げ
+    window.addEventListener("pointerdown", (e) => {
       spawnFirework(e.clientX, e.clientY);
-      if (soundEnabled) {
-        initAudio();
-        playBellNote(660 + Math.random() * 440, audioCtx.currentTime, 0.25);
-      }
     });
 
-    // =====================================
-    // 6. カウントダウン更新ループ
-    // =====================================
+    // カウントダウン更新
     function pad(num) {
       return String(num).padStart(2, "0");
     }
 
     function updateCountdown() {
-      const now = Date.now();
-      const diff = activeTargetTime - now;
+      const diff = TARGET_TIME - Date.now();
 
       if (diff <= 0) {
         daysEl.textContent = "00";
@@ -720,31 +552,9 @@
       minutesEl.textContent = pad(minutes);
       secondsEl.textContent = pad(seconds);
 
-      // 残り3秒以下でカードを光らせる
       const isFinalCountdown = totalSeconds <= 3;
       cards.forEach((c) => c.classList.toggle("pulse", isFinalCountdown));
     }
-
-    // =====================================
-    // 7. テスト機能ボタン
-    // =====================================
-    testBtn.addEventListener("click", () => {
-      stopCelebration();
-      isTestMode = true;
-      activeTargetTime = Date.now() + 3400; // 約3秒後
-      subtitleEl.textContent = "【テストモード】終了演出まであと…";
-      resetBtn.classList.remove("hidden");
-      updateCountdown();
-    });
-
-    resetBtn.addEventListener("click", () => {
-      stopCelebration();
-      isTestMode = false;
-      activeTargetTime = REAL_TARGET_TIME;
-      subtitleEl.textContent = "2026年12月19日 00:00 まであと…";
-      resetBtn.classList.add("hidden");
-      updateCountdown();
-    });
 
     // 初期化
     window.addEventListener("resize", resizeCanvases);
