@@ -241,6 +241,28 @@
         grid-template-columns: repeat(2, minmax(110px, 150px));
       }
     }
+
+    /* 下部のコメント */
+    .footer-comment {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 7;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(13, 31, 45, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      color: var(--snow);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.05em;
+      pointer-events: none; /* コメントの上をタップしても花火が出るようにする */
+    }
   </style>
 </head>
 <body>
@@ -324,6 +346,9 @@
         たくさん思いで作ろうね！
       </p>
     </section>
+
+    <!-- 下部のコメント -->
+  <p class="footer-comment">早く会いたい！寒くなるけんあったかくして体調に気をつけてね⛄️</p>
     
   </main>
 
